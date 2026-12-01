@@ -35,13 +35,10 @@ export const updateTaskSchema = taskIdSchema.extend({ titulo, descricao });
 
 // Opaque cursor "<dataCriacao in ms>:<id>": it points to a position in the sort order rather
 // than to a task, so it stays valid even if that task is deleted between page requests.
-export const cursorSchema = z
-  .string()
-  .regex(/^\d+:[\w-]+$/, "Invalid cursor.")
-  .refine(
-    (value) => Number.isSafeInteger(Number(value.slice(0, value.indexOf(":")))),
-    "Invalid cursor.",
-  );
+export const cursorSchema = z.string().refine((value) => {
+  const match = /^(\d+):[\w-]+$/.exec(value);
+  return match !== null && Number.isSafeInteger(Number(match[1]));
+}, "Invalid cursor.");
 
 export const listTasksSchema = z.object({
   cursor: cursorSchema.nullish(),
